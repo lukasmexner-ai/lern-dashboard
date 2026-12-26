@@ -19,7 +19,7 @@ nav { display: flex; gap: 22px } nav button { background: none; padding: 0; colo
 section { display: grid; gap: 38px; padding-top: 14px }
 .raster { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 64px; align-items: start }
 .stapel { display: grid; gap: 34px } .stapel > :empty { display: none }
-.held b { font-size: 17px; font-weight: 600 } .zahl { font-size: clamp(44px, 7vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; margin: 2px 0 6px } .held .gelb, .held .rot { font-weight: 600 }
+.held b { font-size: 17px; font-weight: 600 } .zahl { font-size: clamp(44px, 7vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; margin: 2px 0 6px } .held .gruen, .held .rot { font-weight: 600 }
 svg { display: block; width: 100%; height: 300px; margin-top: 20px; overflow: visible } svg text { font-size: 13px; fill: var(--leise) }
 .pos button { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: calc(100% + 24px); margin: 0 -12px; padding: 12px; text-align: left; border-radius: 14px; gap: 0 12px; background: none } .pos button > :nth-child(even) { text-align: right } .pos button[aria-pressed=true] { background: var(--flaeche) } .pos b { font-weight: 600 }
 .balken { height: 8px; border-radius: 4px; background: var(--flaeche); margin-top: 6px; overflow: hidden } .balken i { display: block; height: 100%; background: var(--a) }

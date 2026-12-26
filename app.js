@@ -157,13 +157,12 @@
   const weich = s => esc(s).replace('föderalismus', '&shy;föderalismus'); // Trennstelle für schmale Tabellen
   const kachel = (t, wert, sub) => `<div class="wert"><span>${esc(t)}</span><b class="num">${esc(wert)}</b><span>${fest(sub)}</span></div>`;
   const balken = p => `<div class="balken"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
-  // Abstand zum Plan in Worten; Farbe nur bei Rückstand
-  const FARBE = { gruen: 'leise', gelb: 'gelb', rot: 'rot', wartet: 'leise', fertig: 'leise' };
+  // Zwei Zustände: bis 5 Prozentpunkte Rückstand gilt als „im Soll“ (Grenze in einstellungen/config)
   const lang = d => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
   function lage(s, knapp) {
-    const p = Math.round(Math.abs(s.abw)), e = p === 1 ? 'Punkt' : 'Punkte';
-    const t = s.ampel === 'fertig' ? 'geschrieben' : s.ampel === 'wartet' ? (knapp ? 'ab ' : 'startet am ') + lang(s.start) : !p ? 'im Plan' : knapp ? (s.abw < 0 ? '−' : '+') + p + ' ' + e : p + ' ' + e + (s.abw < 0 ? ' unter Plan' : ' über Plan');
-    return `<span class="${p && s.abw < 0 && s.ampel === 'gruen' ? 'gelb' : FARBE[s.ampel]}">${t}</span>`;
+    if (s.ampel === 'fertig') return '<span class="leise">geschrieben</span>';
+    if (s.ampel === 'wartet') return `<span class="leise">${knapp ? 'ab' : 'startet am'} ${lang(s.start)}</span>`;
+    return s.ampel === 'gruen' ? '<span class="gruen">im Soll</span>' : '<span class="rot">unter Soll</span>';
   }
   const loesch = (a, id, x) => `<button type="button" class="still${sicher === a + id ? ' warn' : ''}" data-a="${a}" data-id="${esc(id)}" ${x || ''} aria-label="${sicher === a + id ? 'Wirklich löschen' : 'Löschen'}">${sicher === a + id ? 'Wirklich?' : x ? '×' : 'Löschen'}</button>`;
   const aufgabe = (a, extra = '') => `<li class="aufg${a.erledigt ? ' fertig' : ''}"><label><input type="checkbox" id="ck-${esc(a.id)}" data-a="haken" data-id="${esc(a.id)}"${a.erledigt ? ' checked' : ''}><span><span>${esc(a.text)}</span>${a.modul ? ` <small class="leise">${esc(kurz(a.modul))}</small>` : ''}</span></label>${extra}${loesch('aufg-weg', a.id, 'data-x="1"')}</li>`;
@@ -225,8 +224,8 @@
     const ist = [[a, 0], ...Object.keys(S.verlauf).sort().filter(k => S.verlauf[k].ist?.[m.id] != null && C.parseDate(k) < bis && C.parseDate(k) > a).map(k => [C.parseDate(k), +S.verlauf[k].ist[m.id]]), [bis, jetzt]];
     const mon = []; for (let d = new Date(a.getFullYear(), a.getMonth() + 1, 1, 12); d < z; d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12)) if (x(d) < W - 34) mon.push(d);
     const rechts = x(bis) > W - 90;
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dein Stand ${C.pct(jetzt)}, Plan heute ${C.pct(C.modulStand(D, m, h).soll)}"><path d="M0 ${y(0)}H${W}" stroke="var(--linie)"/>${mon.map(d => `<text x="${x(d)}" y="${H - 4}">${d.toLocaleDateString('de-DE', { month: 'short' })}</text>`).join('')}
-      <path d="${pfad(soll)}" fill="none" stroke="var(--leise)" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/><text x="${W - 4}" y="${y(100) - 10}" text-anchor="end">Plan bis zur Klausur</text>
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dein Stand ${C.pct(jetzt)}, Soll heute ${C.pct(C.modulStand(D, m, h).soll)}"><path d="M0 ${y(0)}H${W}" stroke="var(--linie)"/>${mon.map(d => `<text x="${x(d)}" y="${H - 4}">${d.toLocaleDateString('de-DE', { month: 'short' })}</text>`).join('')}
+      <path d="${pfad(soll)}" fill="none" stroke="var(--leise)" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/><text x="${W - 4}" y="${y(100) - 10}" text-anchor="end">Soll bis zur Klausur</text>
       <path d="${pfad(ist)}" fill="none" stroke="var(--a)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(bis)}" cy="${y(jetzt)}" r="6" fill="var(--a)" stroke="var(--bg)" stroke-width="3"/><text x="${x(bis) + (rechts ? -13 : 13)}" y="${y(jetzt) + (jetzt < 6 ? -8 : 15)}"${rechts ? ' text-anchor="end"' : ''} style="fill:var(--ink);font-weight:600">Du heute</text></svg>`;
   }
   function wochenChart() {
@@ -239,10 +238,10 @@
     const ba = C.budgetAnalyse(D), el = $('v-modul'); modulAuf ||= (naechste(ba)[0] || ba.stand[0]).m.id;
     const s = ba.stand.find(x => x.m.id === modulAuf), m = s.m, le = liste(S.eintraege).filter(e => e.modul === m.id).sort(neueste);
     const gruppen = m.bereiche?.length ? m.bereiche.map(b => [b.name, m.themen.filter(t => t.bereich === b.id), s.bereiche.find(x => x.id === b.id)]) : [['Themen', m.themen]];
-    setze(el, `<div><div class="chips">${C.module(D).map(x => chip('modul', x.id, x.kurz, x === m)).join('')}</div><h1 style="margin-top:26px">${esc(m.name)}</h1></div><div class="werte">${kachel('Dein Stand', C.pct(s.ist), 'Plan heute ' + C.pct(s.soll))}${kachel('Bis zur Klausur', s.tage >= 0 ? tage(s.tage) : 'vorbei', C.fmtWt(s.klausur) + (m.klausur.zeit ? ', ' + m.klausur.zeit : ''))}${kachel('Gelernt', dauer(minuten(e => e.modul === m.id)), 'von ca. ' + s.aufwand + ' h Aufwand')}${kachel('Zielnote', C.num(m.zielnote.best, 1) + '–' + C.num(m.zielnote.worst, 1), 'gerechnet mit ' + C.num(m.erwartet, 1))}</div>
-      ${gruppen.map(([n, th, b]) => `<div><h2>${esc(n)}${b ? ` <span class="leise num">${C.pct(b.ist)}, Plan ${C.pct(b.soll)}</span>` : ''}</h2><ul class="liste">${th.map(t => `<li class="thema"><span>${esc(t.titel)}${t.wdh ? ` <small class="leise">Wiederholung ${de(t.wdh).slice(0, 6)}</small>` : ''}</span><select id="st-${esc(t.id)}" data-a="status" data-id="${esc(t.id)}" aria-label="Status ${esc(t.titel)}">${C.STATUS.map(x => `<option value="${x.id}"${x.id === t.status ? ' selected' : ''}>${x.label}</option>`).join('')}</select>${loesch('thema-weg', t.id, 'data-x="1"')}</li>`).join('')}</ul></div>`).join('')}
+    setze(el, `<div><div class="chips">${C.module(D).map(x => chip('modul', x.id, x.kurz, x === m)).join('')}</div><h1 style="margin-top:26px">${esc(m.name)}</h1></div><div class="werte">${kachel('Dein Stand', C.pct(s.ist), 'Soll heute ' + C.pct(s.soll))}${kachel('Bis zur Klausur', s.tage >= 0 ? tage(s.tage) : 'vorbei', C.fmtWt(s.klausur) + (m.klausur.zeit ? ', ' + m.klausur.zeit : ''))}${kachel('Gelernt', dauer(minuten(e => e.modul === m.id)), 'von ca. ' + s.aufwand + ' h Aufwand')}${kachel('Zielnote', C.num(m.zielnote.best, 1) + '–' + C.num(m.zielnote.worst, 1), 'gerechnet mit ' + C.num(m.erwartet, 1))}</div>
+      ${gruppen.map(([n, th, b]) => `<div><h2>${esc(n)}${b ? ` <span class="leise num">${C.pct(b.ist)}, Soll ${C.pct(b.soll)}</span>` : ''}</h2><ul class="liste">${th.map(t => `<li class="thema"><span>${esc(t.titel)}${t.wdh ? ` <small class="leise">Wiederholung ${de(t.wdh).slice(0, 6)}</small>` : ''}</span><select id="st-${esc(t.id)}" data-a="status" data-id="${esc(t.id)}" aria-label="Status ${esc(t.titel)}">${C.STATUS.map(x => `<option value="${x.id}"${x.id === t.status ? ' selected' : ''}>${x.label}</option>`).join('')}</select>${loesch('thema-weg', t.id, 'data-x="1"')}</li>`).join('')}</ul></div>`).join('')}
       <form id="tform"><h2>Thema ergänzen</h2><div class="reihe"><input id="t-neu" maxlength="200" aria-label="Neues Thema" placeholder="z. B. VL 13: …" style="flex:1 1 220px;width:auto">${m.bereiche?.length ? `<select id="t-bereich" aria-label="Bereich" style="width:140px">${m.bereiche.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select>` : ''}<button type="submit">Dazu</button></div></form>
-      <div class="zwei"><div><h2>Meilensteine</h2><ul class="liste">${m.meilensteine.map(x => `<li><b class="num">${esc(x.datum)}</b> <span class="leise num">Plan ${esc(x.soll)} %</span><br>${esc(x.titel)}</li>`).join('')}</ul></div>
+      <div class="zwei"><div><h2>Meilensteine</h2><ul class="liste">${m.meilensteine.map(x => `<li><b class="num">${esc(x.datum)}</b> <span class="leise num">Soll ${esc(x.soll)} %</span><br>${esc(x.titel)}</li>`).join('')}</ul></div>
       ${m.lernweise ? `<div><h2>So lernst du das</h2><p>${esc(m.lernweise)}</p></div>` : ''}<div><h2>Zur Klausur</h2><p>${esc(m.klausur.format)}</p>${m.besonderheiten ? `<p class="leise" style="margin-top:10px">${esc(m.besonderheiten)}</p>` : ''}</div></div>
       <div><h2>Letzte Einträge</h2>${le.length ? `<ul class="liste">${le.slice(0, 8).map(e => eintrag(e, true)).join('')}</ul>` : '<p class="leer">Noch nichts eingetragen.</p>'}</div>`);
   }
