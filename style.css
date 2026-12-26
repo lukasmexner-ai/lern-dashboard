@@ -1,0 +1,57 @@
+/* Lern-Dashboard: schwarz auf weiß oder weiß auf schwarz, je nach Gerät. Farbe nur, wenn etwas Aufmerksamkeit braucht. */
+:root { color-scheme: light dark; --bg: light-dark(#fff, #000); --flaeche: light-dark(#f2f2f4, #1c1c1e); --ink: light-dark(#000, #fff); --leise: light-dark(#66666b, #9d9da3); --linie: light-dark(#e3e3e6, #2c2c2e);
+  --a: light-dark(#1d1d1f, #f5f5f7); --aufa: light-dark(#fff, #000); --gruen: light-dark(#1f7a4d, #6fcf9b); --gelb: light-dark(#a85a00, #ffb04d); --rot: light-dark(#b3352f, #ff8a80) }
+* { box-sizing: border-box; min-width: 0 } [hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1 { font-size: 34px; letter-spacing: -.025em; line-height: 1.1; margin: 0 } h2 { font-size: 21px; letter-spacing: -.015em; line-height: 1.2; margin: 0 0 10px } h3 { font-size: 16px; margin: 0 0 4px } p { margin: 0 } a { color: inherit }
+.leise, .leer { color: var(--leise); font-weight: 400 } .klein, small { font-size: 14px } .num { font-variant-numeric: tabular-nums }
+.gruen { color: var(--gruen) } .gelb { color: var(--gelb) } .rot { color: var(--rot) }
+button, input, select, textarea { font: inherit; color: inherit } button { cursor: pointer; border: 0; min-height: 44px; border-radius: 99px; padding: 0 18px; background: var(--flaeche) }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 2px }
+.primaer { background: var(--a); color: var(--aufa); font-weight: 600; padding: 0 24px } .primaer:disabled { opacity: .5 }
+.still { background: none; color: var(--leise); padding: 0 10px; font-size: 14px } .still.warn { color: var(--rot); font-weight: 600 }
+input, select, textarea { min-height: 44px; border: 0; border-radius: 12px; background: var(--flaeche); padding: 10px 14px; width: 100%; font-size: 16px }
+textarea { display: block; resize: vertical } input[type=number] { width: 84px } input[type=date] { width: 180px; -webkit-appearance: none; appearance: none }
+.seite { max-width: 1120px; margin: auto; padding: 0 clamp(16px, 4vw, 40px) 40px }
+.top { display: flex; align-items: center; gap: 30px; padding: calc(18px + env(safe-area-inset-top)) 0 18px } .top > b { font-size: 17px } .top .primaer { margin-left: auto }
+nav { display: flex; gap: 22px } nav button { background: none; padding: 0; color: var(--leise) } nav button[aria-current] { color: var(--ink); font-weight: 600 }
+section { display: grid; gap: 38px; padding-top: 14px }
+.raster { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px 64px; align-items: start }
+.stapel { display: grid; gap: 34px } .stapel > :empty { display: none }
+.held b { font-size: 17px; font-weight: 600 } .zahl { font-size: clamp(44px, 7vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; margin: 2px 0 6px } .held .gelb, .held .rot { font-weight: 600 }
+svg { display: block; width: 100%; height: 300px; margin-top: 20px; overflow: visible } svg text { font-size: 13px; fill: var(--leise) }
+.pos button { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: calc(100% + 24px); margin: 0 -12px; padding: 12px; text-align: left; border-radius: 14px; gap: 0 12px; background: none } .pos button > :nth-child(even) { text-align: right } .pos button[aria-pressed=true] { background: var(--flaeche) } .pos b { font-weight: 600 }
+.balken { height: 8px; border-radius: 4px; background: var(--flaeche); margin-top: 6px; overflow: hidden } .balken i { display: block; height: 100%; background: var(--a) }
+.wk { display: grid; gap: 14px; margin-top: 14px } .zeile { display: flex; justify-content: space-between; gap: 12px; align-items: center } .zeile > :first-child { flex: 1 }
+.liste { list-style: none; margin: 0; padding: 0 } .liste > li { border-top: 1px solid var(--linie); padding: 10px 0 } .liste > li:first-child { border-top: 0 }
+.liste > li.aufg { display: flex; align-items: center; gap: 6px; padding: 4px 0 } .aufg label { flex: 1; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 14px; padding: 9px 0; cursor: pointer; align-items: start; overflow-wrap: anywhere } .aufg small { display: block }
+.aufg input { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; min-height: 0; padding: 0; background: none; border: 1.5px solid var(--leise); border-radius: 50%; display: grid; place-items: center; margin: 0 } .aufg input:checked { background: var(--a); border-color: var(--a) }
+.aufg input:checked::after { content: ""; width: 6px; height: 11px; border: solid var(--aufa); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg) }
+.aufg.fertig label > span { color: var(--leise) } .aufg.fertig label > span > span { text-decoration: line-through } .aufg .still { flex: none }
+.eintrag p { overflow-wrap: anywhere; white-space: pre-wrap; margin-top: 3px } .eintrag .reihe { gap: 0; margin-left: -10px }
+.reihe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap } .eng { flex-wrap: nowrap; margin-top: 12px } .eng button { flex: none } .inline { display: flex; align-items: center; gap: 8px; color: var(--leise) }
+.kopf { display: flex; justify-content: space-between; align-items: end; gap: 14px; flex-wrap: wrap } .kopf p { color: var(--leise); margin-top: 6px }
+.werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 28px } .werte span { display: block; color: var(--leise); font-size: 14px } .werte b { display: block; font-size: 28px; letter-spacing: -.025em; line-height: 1.2 }
+.zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 38px 64px; align-items: start }
+.chips { display: flex; flex-wrap: wrap; gap: 8px } .chips button { padding: 0 15px } .chips button[aria-pressed=true] { background: var(--a); color: var(--aufa); font-weight: 600 } #f-themen:not(:empty) { margin-bottom: 8px } #f-themen button { text-align: left; border-radius: 16px; padding: 8px 15px }
+.feld { margin-bottom: 20px } .lbl { display: block; font-weight: 600; margin-bottom: 8px } #f-folge { margin-top: 8px } .fehler { color: var(--rot) } .fehler:not(:empty) { margin: 10px 0 14px }
+.thema { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 10px; align-items: center }
+table { width: 100%; border-collapse: collapse } th { text-align: left; font-size: 14px; color: var(--leise); font-weight: 400 } th, td { padding: 9px 6px; border-top: 1px solid var(--linie) } tr:first-child > * { border-top: 0 } th:first-child, td:first-child { padding-left: 0 } th:last-child, td:last-child { padding-right: 0 } .r { text-align: right } td select, .zeile select { width: 92px; flex: none } td .num, td.num { white-space: nowrap }
+.tag { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px } .tag > b { font-weight: 400; color: var(--leise) } .tag.jetzt > b { color: var(--ink); font-weight: 600 } .termin { padding: 2px 0 } .termin.klausur, .termin.frist { font-weight: 600 } .tag .aufg:first-child label { padding-top: 0 }
+.neu { display: grid; grid-template-columns: minmax(0, 1fr) 160px 130px auto; gap: 10px; margin-top: 14px }
+.wochen { display: flex; align-items: end; gap: clamp(3px, 1vw, 12px); height: 190px } .wochen div { flex: 1; display: flex; flex-direction: column; justify-content: end; height: 100%; text-align: center; font-size: 13px; color: var(--leise) } .wochen span { position: relative; display: block; background: var(--flaeche); border-radius: 5px; margin: 3px 0 5px; overflow: hidden } .wochen span i { position: absolute; inset: auto 0 0; background: var(--a) } .wochen .jetzt { color: var(--ink); font-weight: 600 } .wochen em { font-style: normal }
+.filter { justify-content: space-between } .filter input { width: 220px }
+.banner { background: var(--flaeche); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px }
+footer { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; margin-top: 56px; color: var(--leise); font-size: 14px } footer span { margin-right: auto }
+dialog { border: 0; border-radius: 22px; background: light-dark(#fff, #1c1c1e); color: var(--ink); padding: 26px; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); overflow-y: auto; --flaeche: light-dark(#f2f2f4, #2c2c2e) } dialog::backdrop { background: #0009 } dialog h2 { margin-bottom: 20px } dialog .feld:last-of-type { margin-bottom: 14px }
+.anmelden { max-width: 460px; margin: auto; padding: calc(12vh + env(safe-area-inset-top)) 20px 40px; display: grid; gap: 20px } .anmelden .feld { margin: 0 } .anmelden .primaer { width: 100%; margin-top: 12px } summary { cursor: pointer; min-height: 32px } ol { padding-left: 20px; margin: 6px 0 } li { margin: 0 } ol li { margin: 6px 0 }
+#toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); border-radius: 22px; padding: 11px 20px; opacity: 0; pointer-events: none; transition: opacity .2s; font-size: 15px; width: max-content; max-width: 92vw; z-index: 9 } #toast.an { opacity: 1 }
+@media (max-width: 800px) {
+  .seite { padding-bottom: calc(80px + env(safe-area-inset-bottom)) } .raster { grid-template-columns: minmax(0, 1fr); gap: 36px } .raster > .pos { grid-row: 2 } svg { height: 230px }
+  nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: light-dark(#fff, #111); border-top: 1px solid var(--linie) } nav button { font-size: 14px; min-height: 50px; border-radius: 0 }
+  .filter input { width: 100% } .thema { grid-template-columns: minmax(0, 1fr) auto } .thema > :first-child { grid-column: 1 / -1 } .tag { grid-template-columns: minmax(0, 1fr); gap: 4px } .tag > b br { display: none } .neu { grid-template-columns: 1fr 1fr } .neu input:first-child { grid-column: 1 / -1 } .werte { grid-template-columns: 1fr 1fr }
+  .wochen { height: 160px } .wochen div:nth-child(even):not(.jetzt) em { visibility: hidden } dialog { padding: 22px 18px }
+}
+@media (max-width: 480px) { th, td { padding-inline: 4px } td input[type=number] { width: 66px; padding-inline: 10px } td select { width: 74px; padding-inline: 8px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

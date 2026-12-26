@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lernen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- connect-src: Die Seite kann nur mit GitHub sprechen, sonst mit niemandem. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernen">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="anmelden" class="anmelden" hidden>
+  <h1>Lernen</h1>
+  <p id="ios" class="leise" hidden>Wähle zuerst in Safari <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b>. Öffne die App „Lernen“ von dort und melde dich dort an.</p>
+  <form id="zform" class="feld"><label class="lbl" for="schluessel">Schlüssel von GitHub</label><input type="password" id="schluessel" autocomplete="off">
+    <p id="z-fehler" class="fehler" role="alert"></p><button class="primaer" type="submit" id="z-ok">Anmelden</button></form>
+  <details><summary>Wie bekomme ich den Schlüssel?</summary><ol>
+    <li><a href="https://github.com/settings/personal-access-tokens/new?name=lern-dashboard&amp;expires_in=120&amp;contents=write" target="_blank" rel="noopener noreferrer">Diese GitHub-Seite öffnen</a></li>
+    <li>Bei „Repository access“ nur <b>lern-daten</b> auswählen</li><li>Bei „Permissions“ muss „Contents“ auf <b>Read and write</b> stehen</li><li>„Generate token“ drücken, kopieren, hier einfügen</li></ol></details>
+  <p class="leise klein">Der Schlüssel bleibt auf diesem Gerät. Melde dich nur auf eigenen Geräten an.</p>
+</main>
+<div id="app" class="seite" hidden>
+  <header class="top"><b>Lernen</b><nav id="nav" aria-label="Ansichten"></nav><button type="button" class="primaer" data-a="eintragen">Eintragen</button></header>
+  <p id="banner" class="banner" role="status" hidden></p>
+  <p id="laden" class="leise">Daten werden geladen …</p>
+  <main id="inhalt" hidden>
+    <section id="v-heute">
+      <div class="raster">
+        <div><div id="h-held"></div><div id="h-kurve"></div><div id="h-mehr"></div></div>
+        <div class="pos"><h2>Klausuren</h2><div id="h-pos"></div></div>
+        <div><h2>Heute</h2><div id="h-aufgaben"></div>
+          <form id="aform" class="reihe eng"><input id="a-text" maxlength="300" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe für heute"><button type="submit">Dazu</button></form></div>
+        <div class="stapel"><div id="h-woche"></div><div id="h-wdh"></div><div id="h-liste"></div></div>
+      </div>
+    </section>
+    <section id="v-modul" hidden></section>
+    <section id="v-woche" hidden></section>
+    <section id="v-tagebuch" hidden>
+      <h1>Tagebuch</h1><div id="t-chart"></div>
+      <div class="reihe filter"><div id="t-filter" class="chips"></div><input id="t-suche" type="search" placeholder="Suchen" aria-label="Einträge durchsuchen"></div>
+      <div id="t-liste"></div>
+    </section>
+    <section id="v-noten" hidden></section>
+  </main>
+  <footer><span id="status" role="status"></span><button type="button" class="still" data-a="abgleich">Jetzt abgleichen</button><button type="button" class="still" data-a="abmelden" id="ab">Abmelden</button></footer>
+</div>
+<dialog id="dlg" aria-labelledby="f-titel"><form id="form" novalidate>
+  <h2 id="f-titel">Was hast du gelernt?</h2>
+  <div class="feld"><span class="lbl" id="l-modul">Modul</span><div id="f-modul" class="chips" role="group" aria-labelledby="l-modul"></div></div>
+  <div class="feld"><span class="lbl" id="l-dauer">Dauer</span><div class="reihe"><div id="f-dauer" class="chips" role="group" aria-labelledby="l-dauer"></div><label class="inline"><input id="f-min" type="number" inputmode="numeric" min="1" max="960" step="5" aria-label="Minuten"> Min.</label></div></div>
+  <div class="feld"><label class="lbl" for="f-was">Was konkret?</label><textarea id="f-was" rows="2" maxlength="4000"></textarea></div>
+  <div class="feld" id="f-themen-feld" hidden><label class="lbl" for="f-thema">Themen <span class="leise">(optional, ändert deinen Lernstand)</span></label><div id="f-themen" class="chips"></div><select id="f-thema"></select></div>
+  <div class="feld"><span class="lbl" id="l-sitzt">Wie gut sitzt es?</span><div id="f-sitzt" class="chips" role="group" aria-labelledby="l-sitzt"></div><p id="f-folge" class="leise klein"></p></div>
+  <div class="feld"><label class="lbl" for="f-datum">Tag</label><input id="f-datum" type="date"></div>
+  <p id="f-fehler" class="fehler" role="alert"></p>
+  <div class="reihe"><button class="primaer" type="submit" id="f-ok">Eintragen</button><button type="button" class="still" id="f-ab" data-a="abbrechen">Abbrechen</button></div>
+</form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="core.js"></script>
+<script src="speicher.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
