@@ -15,7 +15,7 @@
   const SITZT = ['Noch nicht', 'Teilweise', 'Sitzt'];
   let D = null, bereit = false;
   let view = 'heute', modulAuf = null, mon = null, held = '', filter = '', suche = '', tagebuchTage = 30, sicher = null;
-  const leeresF = () => ({ id: null, datum: null, modul: '', minuten: 0, themen: [], was: '', sitzt: null });
+  const leeresF = () => ({ id: null, datum: null, modul: '', minuten: 0, themen: [], was: '', sitzt: null, stand: '', schwer: '', notiz: '' });
   let F = leeresF();
 
   // ------------------------------------------------------------ Hilfen
@@ -105,8 +105,11 @@
 
   async function eintragSpeichern() {
     const f = F, datum = f.datum || hIso(), m = mod(f.modul), was = $('f-was').value.trim();
+    const stand = $('f-stand').value.trim(), notiz = $('f-notiz').value.trim(), frei = (S.eintraege[f.id]?.schwer || []).slice();
+    // Ein Punkt pro Zeile; unveränderte Punkte behalten beim Bearbeiten ihren Haken
+    const schwer = $('f-schwer').value.split('\n').map(z => z.replace(/^\s*[-•*]\s+/, '').trim()).filter(Boolean).map(text => { const i = frei.findIndex(x => x.text === text); return i >= 0 ? frei.splice(i, 1)[0] : { id: neuId(), text, ok: '' }; });
     const fe = !m ? 'Wähle ein Modul.' : !(f.minuten > 0 && f.minuten <= 960) ? 'Trag ein, wie lange du gelernt hast (1 bis 960 Minuten).'
-      : !was && !f.themen.length ? 'Schreib kurz, was du gemacht hast, oder wähle ein Thema.' : datum > hIso() ? 'Der Tag liegt in der Zukunft.' : '';
+      : !was && !f.themen.length && !stand && !schwer.length && !notiz ? 'Schreib kurz, was du gemacht hast, oder wähle ein Thema.' : datum > hIso() ? 'Der Tag liegt in der Zukunft.' : '';
     $('f-fehler').textContent = fe; if (fe) return;
     const alt = f.id ? { ...S.eintraege[f.id], id: f.id } : null, id = f.id || neuId();
     const rueck = alt ? zurueck(alt) : {}, patch = {}, vorher = {};
@@ -117,7 +120,7 @@
       const basis = (alt?.modul === m.id && rueck[tid]) || vorherVon(roh), w = wirkung(basis, m, datum, f.sitzt);
       if (w) { vorher[tid] = vorherVon(basis); (patch[m.id] ||= {})[tid] = { ...w, letzter: id }; }
     }
-    const doc = { datum, modul: m.id, minuten: f.minuten, themen: f.themen, was, sitzt: f.sitzt, vorher, erstellt: alt?.erstellt || new Date().toISOString() };
+    const doc = { datum, modul: m.id, minuten: f.minuten, themen: f.themen, was, sitzt: f.sitzt, stand, schwer, notiz, vorher, erstellt: alt?.erstellt || new Date().toISOString() };
     $('f-ok').disabled = true;
     try {
       await schreibe('eintraege/' + id, 'set', doc);
@@ -141,11 +144,13 @@
   }
 
   // ------------------------------------------------------------ Entwurf überlebt Neuladen
-  const holeEntwurf = () => ({ ...F, was: $('f-was').value });
+  const TEXTE = ['was', 'stand', 'schwer', 'notiz'];
+  const holeEntwurf = () => ({ ...F, ...Object.fromEntries(TEXTE.map(t => [t, $('f-' + t).value])) });
+  const texteSetzen = () => { for (const t of TEXTE) $('f-' + t).value = F[t] || ''; $('f-notizen').open = !!(F.id || F.stand || F.schwer || F.notiz); };
   const entwurf = () => { try { localStorage.setItem('ld-entwurf', JSON.stringify(holeEntwurf())); } catch { } };
   const entwurfWeg = () => { try { localStorage.removeItem('ld-entwurf'); } catch { } };
-  function entwurfLaden(f) { if (f && typeof f === 'object') { F = { ...leeresF(), ...f, themen: Array.isArray(f.themen) ? f.themen : [] }; $('f-was').value = F.was || ''; $('f-min').value = F.minuten || ''; } }
-  function formLeeren() { F = leeresF(); $('f-was').value = ''; $('f-min').value = ''; $('f-fehler').textContent = ''; entwurfWeg(); }
+  function entwurfLaden(f) { if (f && typeof f === 'object') { F = { ...leeresF(), ...f, themen: Array.isArray(f.themen) ? f.themen : [] }; texteSetzen(); $('f-min').value = F.minuten || ''; } }
+  function formLeeren() { F = leeresF(); texteSetzen(); $('f-min').value = ''; $('f-fehler').textContent = ''; entwurfWeg(); }
 
   const oeffnen = () => { formZeichnen(); if (!$('dlg').open) $('dlg').showModal(); };
   $('dlg').addEventListener('close', () => { if (F.id) formLeeren(); }); // abgebrochenes Bearbeiten nicht aufheben
@@ -166,9 +171,18 @@
   }
   const loesch = (a, id, x) => `<button type="button" class="still${sicher === a + id ? ' warn' : ''}" data-a="${a}" data-id="${esc(id)}" ${x || ''} aria-label="${sicher === a + id ? 'Wirklich löschen' : 'Löschen'}">${sicher === a + id ? 'Wirklich?' : x ? '×' : 'Löschen'}</button>`;
   const aufgabe = (a, extra = '') => `<li class="aufg${a.erledigt ? ' fertig' : ''}"><label><input type="checkbox" id="ck-${esc(a.id)}" data-a="haken" data-id="${esc(a.id)}"${a.erledigt ? ' checked' : ''}><span><span>${esc(a.text)}</span>${a.modul ? ` <small class="leise">${esc(kurz(a.modul))}</small>` : ''}</span></label>${extra}${loesch('aufg-weg', a.id, 'data-x="1"')}</li>`;
+  // Notizen eines Eintrags: nur ausgefüllte Felder
+  const notizen = e => {
+    const z = [];
+    if (e.stand) z.push(['Stehen geblieben', `<p>${esc(e.stand)}</p>`]);
+    if (e.schwer?.length) z.push(['Noch schwierig', `<ul>${e.schwer.map(x => x.ok ? `<li class="leise"><s>${esc(x.text)}</s> <button type="button" class="still" data-a="schwer-auf" data-id="${esc(e.id)}" data-p="${esc(x.id)}">wieder offen</button></li>` : `<li>${esc(x.text)}</li>`).join('')}</ul>`]);
+    if (e.notiz) z.push(['Notizen', `<p>${esc(e.notiz)}</p>`]);
+    return z.length ? `<dl class="notizen">${z.map(([t, h]) => `<div><dt>${t}</dt><dd>${h}</dd></div>`).join('')}</dl>` : '';
+  };
+  const schwerSetzen = (eid, pid, ok) => schreibe('eintraege/' + eid, 'update', { schwer: (Speicher.lies('eintraege/' + eid)?.schwer || []).map(x => x.id === pid ? { ...x, ok } : x) });
   const eintrag = (e, mitTag) => {
     const th = (e.themen || []).map(t => S.module[e.modul]?.themen?.[t]?.titel).filter(Boolean);
-    return `<li class="eintrag"><div><b>${esc(kurz(e.modul))}</b> <span class="leise num">${mitTag ? de(e.datum) + ', ' : ''}${dauer(+e.minuten || 0)}${e.sitzt != null ? ', ' + ['sitzt noch nicht', 'sitzt teilweise', 'sitzt'][e.sitzt] : ''}</span></div>${e.was ? `<p>${esc(e.was)}</p>` : ''}${th.length ? `<p class="leise klein">${th.map(esc).join('<br>')}</p>` : ''}
+    return `<li class="eintrag"><div><b>${esc(kurz(e.modul))}</b> <span class="leise num">${mitTag ? de(e.datum) + ', ' : ''}${dauer(+e.minuten || 0)}${e.sitzt != null ? ', ' + ['sitzt noch nicht', 'sitzt teilweise', 'sitzt'][e.sitzt] : ''}</span></div>${e.was ? `<p>${esc(e.was)}</p>` : ''}${th.length ? `<p class="leise klein">${th.map(esc).join('<br>')}</p>` : ''}${notizen(e)}
       <div class="reihe"><button type="button" class="still" data-a="bearbeiten" data-id="${esc(e.id)}">Bearbeiten</button>${loesch('eintrag-weg', e.id)}</div></li>`;
   };
   const neueste = (a, b) => b.datum.localeCompare(a.datum) || String(b.erstellt).localeCompare(String(a.erstellt));
@@ -279,11 +293,30 @@
   }
 
   // ------------------------------------------------------------ Tagebuch
+  // Wo stehe ich im Fach? Letzter Stand und alle offenen schwierigen Punkte
+  function fachStand(m, alle) {
+    const e = alle.filter(x => x.modul === m.id);
+    return { m, stand: e.find(x => x.stand), schwer: e.flatMap(x => (x.schwer || []).filter(p => !p.ok).map(p => ({ ...p, e: x }))) };
+  }
+  function standHtml(alle) {
+    const kurzTag = d => `<small class="leise num">${de(d).slice(0, 6)}</small>`;
+    if (filter) {
+      const { m, stand, schwer } = fachStand(mod(filter), alle);
+      return `<h2>${esc(m.kurz)}</h2>` + (!stand && !schwer.length ? '<p class="leer">Noch nichts offen. Schreib beim Eintragen unter „Notizen zur Session“ dazu, wo du stehen geblieben bist und was noch schwierig ist.</p>'
+        : `<dl class="notizen gross">${stand ? `<div><dt>Weiter bei</dt><dd class="zeile"><p><b>${esc(stand.stand)}</b></p>${kurzTag(stand.datum)}</dd></div>` : ''}${schwer.length ? `<div><dt>Noch schwierig</dt><dd><ul class="liste">${schwer.map(p => `<li class="aufg"><label><input type="checkbox" id="sw-${esc(p.id)}" data-a="schwer" data-id="${esc(p.e.id)}" data-p="${esc(p.id)}"><span>${esc(p.text)}</span></label>${kurzTag(p.e.datum)}</li>`).join('')}</ul></dd></div>` : ''}</dl>`);
+    }
+    const f = C.module(D).map(m => fachStand(m, alle)).filter(x => x.stand || x.schwer.length);
+    return '<h2>Wo du stehst</h2>' + (f.length ? `<div class="pos">${f.map(({ m, stand, schwer }) => `<button type="button" id="st-${esc(m.id)}" data-a="filter" data-id="${esc(m.id)}"><b>${esc(m.kurz)}</b><span class="klein leise num">${schwer.length ? schwer.length + ' schwierig' : ''}</span><span class="ganz">${stand ? 'Weiter bei: ' + esc(stand.stand) : '<span class="leise">Kein letzter Stand notiert</span>'}</span></button>`).join('')}</div>`
+      : '<p class="leer">Noch keine Notizen. Schreib beim Eintragen dazu, wo du stehen geblieben bist, dann steht es hier.</p>');
+  }
   function tagebuchZeichnen() {
     const alle = liste(S.eintraege).sort(neueste), q = suche.toLowerCase();
+    if (filter && !mod(filter)) filter = '';
+    $('t-stand').hidden = $('t-chart').hidden = !!q; // beim Suchen zählen nur die Treffer
+    setze($('t-stand'), standHtml(alle));
     setze($('t-chart'), `<h2>Lernstunden pro Woche</h2>${wochenChart()}`);
     setze($('t-filter'), chip('filter', '', 'Alle', !filter) + C.module(D).map(m => chip('filter', m.id, m.kurz, filter === m.id)).join(''));
-    const tr = alle.filter(e => (!filter || e.modul === filter) && (!q || (e.was + ' ' + (e.themen || []).map(t => S.module[e.modul]?.themen?.[t]?.titel).join(' ')).toLowerCase().includes(q)));
+    const tr = alle.filter(e => (!filter || e.modul === filter) && (!q || ([e.was, e.stand, e.notiz, ...(e.schwer || []).map(x => x.text)].join(' ') + ' ' + (e.themen || []).map(t => S.module[e.modul]?.themen?.[t]?.titel).join(' ')).toLowerCase().includes(q)));
     const tg = [...new Set(tr.map(e => e.datum))];
     setze($('t-liste'), tg.length ? `<div class="stapel">${tg.slice(0, tagebuchTage).map(d => { const e = tr.filter(x => x.datum === d); return `<div><div class="zeile"><h2 style="margin:0">${C.fmtWt(C.parseDate(d))}</h2><span class="leise num">${dauer(e.reduce((s, x) => s + (+x.minuten || 0), 0))}</span></div><ul class="liste">${e.map(x => eintrag(x)).join('')}</ul></div>`; }).join('')}${tg.length > tagebuchTage ? '<button type="button" data-a="mehr">Ältere anzeigen</button>' : ''}</div>`
       : `<p class="leer">${alle.length ? 'Dazu gibt es keinen Eintrag.' : 'Noch leer. Dein erster Eintrag erscheint hier.'}</p>`);
@@ -332,7 +365,8 @@
     'f-sitzt': id => { F.sitzt = F.sitzt === +id ? null : +id; }, 'f-thema-weg': id => { F.themen = F.themen.filter(t => t !== id); },
     abbrechen: () => { formLeeren(); $('dlg').close(); },
     wdh: (id, b) => { formLeeren(); F.modul = b.dataset.m; F.themen = [id]; oeffnen(); },
-    bearbeiten: id => { const e = S.eintraege[id]; if (!e) return; entwurfLaden({ id, datum: e.datum, modul: e.modul, minuten: e.minuten, themen: [...(e.themen || [])], was: e.was, sitzt: e.sitzt ?? null }); oeffnen(); },
+    bearbeiten: id => { const e = S.eintraege[id]; if (!e) return; entwurfLaden({ id, datum: e.datum, modul: e.modul, minuten: e.minuten, themen: [...(e.themen || [])], was: e.was, sitzt: e.sitzt ?? null, stand: e.stand, schwer: (e.schwer || []).map(x => x.text).join('\n'), notiz: e.notiz }); oeffnen(); },
+    'schwer-auf': (id, b) => still(schwerSetzen(id, b.dataset.p, '')),
     'auf-heute': id => still(schreibe('aufgaben/' + id, 'update', { tag: hIso() })),
     woche: id => { mon = +id ? C.addDays(mon || C.montag(heute()), +id) : null; },
     vorschlag: () => { const m0 = mon || C.montag(heute()), w = C.woche(D, C.budgetAnalyse(D), m0), st = {}; for (const m of C.module(D)) st[m.id] = Math.round((w.bedarf[m.id] || 0) * 2) / 2; still(schreibe('wochen/' + C.iso(m0), 'set', { ...kopie(S.wochen[C.iso(m0)]), stunden: st })); },
@@ -354,6 +388,7 @@
   const zahl = (el, max) => el.value === '' ? 0 : Math.min(max, Math.max(0, +el.value || 0));
   const AENDERN = {
     haken: el => schreibe('aufgaben/' + el.dataset.id, 'update', { erledigt: el.checked, erledigt_am: el.checked ? hIso() : '' }),
+    schwer: el => schwerSetzen(el.dataset.id, el.dataset.p, el.checked ? hIso() : '').then(() => toast('Verstanden, abgehakt')),
     status: el => themaStatus(modulAuf, el.dataset.id, el.value),
     plan: el => { const k = C.iso(mon || C.montag(heute())), w = { stunden: { [el.dataset.id]: zahl(el, 80) } }; return S.wochen[k] ? schreibe('wochen/' + k, 'update', w) : schreibe('wochen/' + k, 'set', w); },
     kap: el => schreibe('einstellungen/config', 'update', { wochen_kapazitaet: { [C.fmt(mon || C.montag(heute()))]: zahl(el, 100) } }),
@@ -370,9 +405,11 @@
   document.addEventListener('input', ev => {
     const id = ev.target.id;
     if (id === 'f-min') { F.minuten = Math.round(+ev.target.value) || 0; formZeichnen(); entwurf(); }
-    if (id === 'f-was') entwurf();
+    if (TEXTE.some(t => id === 'f-' + t)) entwurf();
     if (id === 't-suche') { suche = ev.target.value.trim(); tagebuchZeichnen(); }
   });
+  // Enter bei „Stehen geblieben“ springt weiter, statt den Eintrag schon abzuschicken
+  $('f-stand').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('f-schwer').focus(); } });
   const neueAufgabe = (text, modul, tag, woche) => schreibe('aufgaben/' + neuId(), 'set', { text, modul, tag, woche, erledigt: false, erledigt_am: '', erstellt: new Date().toISOString() });
   const SENDEN = {
     form: () => eintragSpeichern(),

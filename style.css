@@ -30,6 +30,9 @@ svg { display: block; width: 100%; height: 300px; margin-top: 20px; overflow: vi
 .aufg input:checked::after { content: ""; width: 6px; height: 11px; border: solid var(--aufa); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg) }
 .aufg.fertig label > span { color: var(--leise) } .aufg.fertig label > span > span { text-decoration: line-through } .aufg .still { flex: none }
 .eintrag p { overflow-wrap: anywhere; white-space: pre-wrap; margin-top: 3px } .eintrag .reihe { gap: 0; margin-left: -10px }
+.notizen { margin: 10px 0 4px; display: grid; gap: 8px } .notizen > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 2px 16px } .notizen dt { color: var(--leise); font-size: 14px; line-height: 23px } .notizen dd { margin: 0; overflow-wrap: anywhere } .notizen p { margin: 0; white-space: pre-wrap } .notizen ul { list-style: none; margin: 0; padding: 0 } .notizen li .still { min-height: 28px }
+.notizen.gross { gap: 14px } .gross .aufg:first-child label { padding-top: 0 } .gross .aufg small { flex: none } .pos .ganz { grid-column: 1 / -1; text-align: left; overflow-wrap: anywhere }
+#f-notizen summary { font-weight: 600; min-height: 44px; line-height: 44px } #f-notizen[open] summary { margin-bottom: 8px }
 .reihe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap } .eng { flex-wrap: nowrap; margin-top: 12px } .eng button { flex: none } .inline { display: flex; align-items: center; gap: 8px; color: var(--leise) }
 .kopf { display: flex; justify-content: space-between; align-items: end; gap: 14px; flex-wrap: wrap } .kopf p { color: var(--leise); margin-top: 6px }
 .werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 28px } .werte span { display: block; color: var(--leise); font-size: 14px } .werte b { display: block; font-size: 28px; letter-spacing: -.025em; line-height: 1.2 }
@@ -50,7 +53,7 @@ dialog { border: 0; border-radius: 22px; background: light-dark(#fff, #1c1c1e); 
 @media (max-width: 800px) {
   .seite { padding-bottom: calc(80px + env(safe-area-inset-bottom)) } .raster { grid-template-columns: minmax(0, 1fr); gap: 36px } .raster > .pos { grid-row: 2 } svg { height: 230px }
   nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: light-dark(#fff, #111); border-top: 1px solid var(--linie) } nav button { font-size: 14px; min-height: 50px; border-radius: 0 }
-  .filter input { width: 100% } .thema { grid-template-columns: minmax(0, 1fr) auto } .thema > :first-child { grid-column: 1 / -1 } .tag { grid-template-columns: minmax(0, 1fr); gap: 4px } .tag > b br { display: none } .neu { grid-template-columns: 1fr 1fr } .neu input:first-child { grid-column: 1 / -1 } .werte { grid-template-columns: 1fr 1fr }
+  .notizen > div { grid-template-columns: minmax(0, 1fr) } .filter input { width: 100% } .thema { grid-template-columns: minmax(0, 1fr) auto } .thema > :first-child { grid-column: 1 / -1 } .tag { grid-template-columns: minmax(0, 1fr); gap: 4px } .tag > b br { display: none } .neu { grid-template-columns: 1fr 1fr } .neu input:first-child { grid-column: 1 / -1 } .werte { grid-template-columns: 1fr 1fr }
   .wochen { height: 160px } .wochen div:nth-child(even):not(.jetzt) em { visibility: hidden } dialog { padding: 22px 18px }
 }
 @media (max-width: 480px) { th, td { padding-inline: 4px } td input[type=number] { width: 66px; padding-inline: 10px } td select { width: 74px; padding-inline: 8px } }

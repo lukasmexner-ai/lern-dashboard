@@ -45,8 +45,10 @@
     <section id="v-modul" hidden></section>
     <section id="v-woche" hidden></section>
     <section id="v-tagebuch" hidden>
-      <h1>Tagebuch</h1><div id="t-chart"></div>
+      <h1>Tagebuch</h1>
       <div class="reihe filter"><div id="t-filter" class="chips"></div><input id="t-suche" type="search" placeholder="Suchen" aria-label="Einträge durchsuchen"></div>
+      <div id="t-stand"></div>
+      <div id="t-chart"></div>
       <div id="t-liste"></div>
     </section>
     <section id="v-noten" hidden></section>
@@ -60,6 +62,10 @@
   <div class="feld"><label class="lbl" for="f-was">Was konkret?</label><textarea id="f-was" rows="2" maxlength="4000"></textarea></div>
   <div class="feld" id="f-themen-feld" hidden><label class="lbl" for="f-thema">Themen <span class="leise">(optional, ändert deinen Lernstand)</span></label><div id="f-themen" class="chips"></div><select id="f-thema"></select></div>
   <div class="feld"><span class="lbl" id="l-sitzt">Wie gut sitzt es?</span><div id="f-sitzt" class="chips" role="group" aria-labelledby="l-sitzt"></div><p id="f-folge" class="leise klein"></p></div>
+  <details id="f-notizen" class="feld"><summary>Notizen zur Session <span class="leise">(optional)</span></summary>
+    <div class="feld"><label class="lbl" for="f-stand">Stehen geblieben bei</label><input id="f-stand" maxlength="300" autocomplete="off" placeholder="z. B. VL 3, Folie 24"></div>
+    <div class="feld"><label class="lbl" for="f-schwer">Noch schwierig <span class="leise">(ein Punkt pro Zeile)</span></label><textarea id="f-schwer" rows="3" maxlength="2000"></textarea></div>
+    <div class="feld"><label class="lbl" for="f-notiz">Notizen</label><textarea id="f-notiz" rows="4" maxlength="8000"></textarea></div></details>
   <div class="feld"><label class="lbl" for="f-datum">Tag</label><input id="f-datum" type="date"></div>
   <p id="f-fehler" class="fehler" role="alert"></p>
   <div class="reihe"><button class="primaer" type="submit" id="f-ok">Eintragen</button><button type="button" class="still" id="f-ab" data-a="abbrechen">Abbrechen</button></div>
